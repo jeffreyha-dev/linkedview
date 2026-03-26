@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkedView</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">LinkedView</p>
+          <h1>Your LinkedIn export, turned into a career network map.</h1>
+          <p class="hero-copy" id="hero-copy"></p>
+          <form id="upload-form" class="upload-form">
+            <label class="upload-label" for="zip-upload">Upload LinkedIn export ZIP</label>
+            <div class="upload-row">
+              <input id="zip-upload" name="zip-upload" type="file" accept=".zip,application/zip" />
+              <button id="upload-button" class="upload-button" type="submit">Analyze ZIP</button>
+              <button id="reset-button" class="upload-button upload-button-secondary" type="button">Reset</button>
+            </div>
+            <p id="upload-status" class="upload-status">Run the dashboard through the local server, then upload any LinkedIn export ZIP to refresh the analysis.</p>
+          </form>
+        </div>
+        <div class="hero-card" id="hero-card"></div>
+      </header>
+
+      <nav class="tab-bar" aria-label="Dashboard sections">
+        <button class="tab-button is-active" data-tab="overview" type="button">Overview</button>
+        <button class="tab-button" data-tab="network" type="button">Network</button>
+        <button class="tab-button" data-tab="targets" type="button">Side Doors</button>
+        <button class="tab-button" data-tab="connectors" type="button">Connectors</button>
+      </nav>
+
+      <main class="tab-panels">
+        <section class="tab-panel is-active" data-panel="overview">
+          <div class="grid grid-overview">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Bridging Capital</p>
+                  <h2>Where your network helps and where it stalls</h2>
+                </div>
+              </div>
+              <div class="metric-grid" id="metric-grid"></div>
+              <div class="two-up">
+                <div>
+                  <h3>Observed strengths</h3>
+                  <ul id="strength-list" class="insight-list"></ul>
+                </div>
+                <div>
+                  <h3>Observed gaps</h3>
+                  <ul id="gap-list" class="insight-list"></ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Community Shape</p>
+                  <h2>How concentrated the network is</h2>
+                </div>
+              </div>
+              <div class="bars-block">
+                <h3>Community concentration</h3>
+                <div id="community-bars"></div>
+              </div>
+              <div class="bars-block">
+                <h3>Focus gaps</h3>
+                <div id="focus-gap-list" class="mini-list"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Intent Signals</p>
+                  <h2>What the export says you’ve been aiming at</h2>
+                </div>
+              </div>
+              <div class="token-groups">
+                <div>
+                  <h3>Role and search keywords</h3>
+                  <div id="role-keywords" class="token-cloud"></div>
+                </div>
+                <div>
+                  <h3>Role families in the network</h3>
+                  <div id="role-family-cloud" class="token-cloud"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="network">
+          <div class="grid grid-network">
+            <section class="panel panel-graph">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Network Graph</p>
+                  <h2>Inspect the graph without reading a hairball</h2>
+                </div>
+              </div>
+              <div class="graph-toolbar">
+                <label class="control">
+                  <span>Minimum tie strength</span>
+                  <input id="tie-filter" type="range" min="0" max="12" step="1" value="0" />
+                  <strong id="tie-filter-value">0</strong>
+                </label>
+                <label class="control control-select">
+                  <span>View</span>
+                  <select id="graph-view-mode">
+                    <option value="all">All visible nodes</option>
+                    <option value="selected">Selected neighborhood</option>
+                    <option value="strong">Strong ties only</option>
+                    <option value="targets">Target routes only</option>
+                  </select>
+                </label>
+                <label class="control control-select">
+                  <span>Labels</span>
+                  <select id="graph-label-mode">
+                    <option value="important">Important only</option>
+                    <option value="selected">Selected path only</option>
+                    <option value="all">All visible labels</option>
+                  </select>
+                </label>
+                <div class="control toggle-cluster">
+                  <span>Show node types</span>
+                  <div class="toggle-row">
+                    <label><input id="toggle-connections" type="checkbox" checked /> Connections</label>
+                    <label><input id="toggle-communities" type="checkbox" checked /> Communities</label>
+                    <label><input id="toggle-targets" type="checkbox" checked /> Targets</label>
+                  </div>
+                </div>
+                <div class="control zoom-cluster">
+                  <span>Zoom and pan</span>
+                  <div class="zoom-row">
+                    <button id="zoom-out" class="zoom-button" type="button">-</button>
+                    <button id="zoom-in" class="zoom-button" type="button">+</button>
+                    <button id="zoom-reset" class="zoom-button" type="button">Reset</button>
+                    <button id="zoom-fit" class="zoom-button" type="button">Fit</button>
+                    <strong id="zoom-status">100%</strong>
+                  </div>
+                </div>
+              </div>
+              <canvas id="network-canvas" width="1200" height="760"></canvas>
+              <div class="legend">
+                <span><i class="legend-dot self"></i>You</span>
+                <span><i class="legend-dot community"></i>Community</span>
+                <span><i class="legend-dot connection"></i>Connection</span>
+                <span><i class="legend-dot target"></i>Target company</span>
+              </div>
+              <p class="graph-hint">Mouse wheel to zoom, drag to pan, click a node to inspect the shortest visible route. Switch to Selected neighborhood or Target routes when the full graph is too dense.</p>
+            </section>
+
+            <aside class="panel panel-detail">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Graph Detail</p>
+                  <h2 id="graph-detail-title">You</h2>
+                </div>
+              </div>
+              <div id="graph-detail-body" class="detail-stack"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="targets">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Side Doors</p>
+                <h2>Target companies ranked by warmth of access</h2>
+              </div>
+              <label class="control control-select">
+                <span>Status</span>
+                <select id="target-filter">
+                  <option value="all">All</option>
+                  <option value="warm">Warm</option>
+                  <option value="reachable">Reachable</option>
+                  <option value="cold">Cold</option>
+                </select>
+              </label>
+            </div>
+            <div id="target-cards" class="card-stack"></div>
+          </section>
+        </section>
+
+        <section class="tab-panel" data-panel="connectors">
+          <div class="grid grid-connectors">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Connector Bench</p>
+                  <h2>Strongest people to reactivate first</h2>
+                </div>
+              </div>
+              <div id="strong-connection-list" class="mini-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Recruiter Routes</p>
+                  <h2>Universal side doors when direct coverage is missing</h2>
+                </div>
+              </div>
+              <div id="recruiter-list" class="mini-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
